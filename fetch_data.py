@@ -13,7 +13,9 @@ client = Client(
 
 criteria = NC(rois=['EB'], status='Traced')
 
-neuron_info, neurons_edges = fetch_adjacencies(criteria, criteria)
+neuron_info, roi_edges = fetch_adjacencies(criteria, criteria)
+# Sonuç ROI başına bölünmüş gelir; nöron çifti başına topla
+neurons_edges = roi_edges.groupby(['bodyId_pre', 'bodyId_post'], as_index=False)['weight'].sum()
 
 # Gerçek 3D soma (hücre gövdesi) konumlarını çek
 soma_df, _ = fetch_neurons(criteria)

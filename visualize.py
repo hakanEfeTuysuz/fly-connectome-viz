@@ -3,6 +3,7 @@ import networkx as nx
 import plotly.graph_objects as go
 
 edges = pd.read_csv('edges.csv')
+edges = edges.groupby(['bodyId_pre', 'bodyId_post'], as_index=False)['weight'].sum()
 neurons = pd.read_csv('neurons.csv')
 
 # Sadece gerçek konumu bilinen nöronları kullan
@@ -12,7 +13,7 @@ edges = edges[edges['bodyId_pre'].isin(valid_ids) & edges['bodyId_post'].isin(va
 
 G = nx.DiGraph()
 for _, row in neurons.iterrows():
-    G.add_node(row['bodyId'], type=row.get('type', 'unknown'), pos=(row['x'], row['y'], row['z']))
+    G.add_node(row['bodyId'], type=row['type'] if pd.notna(row.get('type')) else 'unknown', pos=(row['x'], row['y'], row['z']))
 
 for _, row in edges.iterrows():
     G.add_edge(row['bodyId_pre'], row['bodyId_post'], weight=row['weight'])

@@ -69,10 +69,14 @@ for roi, (name, function) in REGIONS.items():
     print(f"{name}: {len(neurons_df)} nöron eklendi.")
 
 atlas_neurons = pd.concat(all_neurons, ignore_index=True)
+# Bir nöron birden fazla bölgede olabilir (ör. EB/FB/PB); ilk bölgeyi tut
+atlas_neurons = atlas_neurons.drop_duplicates(subset='bodyId', keep='first')
 atlas_neurons.to_csv('atlas_neurons.csv', index=False)
 
 body_ids = atlas_neurons['bodyId'].tolist()
-_, conn_df = fetch_adjacencies(body_ids, body_ids)
+_, roi_conn_df = fetch_adjacencies(body_ids, body_ids)
+# Sonuç ROI başına bölünmüş gelir; nöron çifti başına topla
+conn_df = roi_conn_df.groupby(['bodyId_pre', 'bodyId_post'], as_index=False)['weight'].sum()
 conn_df.to_csv('atlas_edges.csv', index=False)
 
 print(f"\nToplam {len(atlas_neurons)} nöron, {len(conn_df)} bağlantı kaydedildi.")
