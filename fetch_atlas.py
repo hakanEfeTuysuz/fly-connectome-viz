@@ -1,25 +1,48 @@
 import os
+import time
 import pandas as pd
 from dotenv import load_dotenv
 from neuprint import Client, NeuronCriteria as NC, fetch_neurons, fetch_adjacencies
 
 load_dotenv()
 
-client = Client(
+def connect_with_retry(server, dataset, token, max_retries=8, delay=5):
+    last_exception = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            print(f"Bağlantı deneniyor ({attempt}/{max_retries})...")
+            client = Client(server, dataset=dataset, token=token)
+            print("Bağlantı başarılı!")
+            return client
+        except Exception as e:
+            last_exception = e
+            print(f"Başarısız: {e}")
+            if attempt < max_retries:
+                print(f"{delay} saniye bekleniyor...")
+                time.sleep(delay)
+    raise last_exception
+
+client = connect_with_retry(
     'neuprint.janelia.org',
     dataset='hemibrain:v1.2.1',
-    token=os.environ['NEUPRINT_APPLICATION_CREDENTIALS']
+    token=os.environ['NEUPRINT_APPLICATION_CREDENTIALS'],
+    max_retries=8,
+    delay=5
 )
 
 # Bölge: (Görünen isim, işlevi)
 REGIONS = {
     'MB(R)': ('Mushroom Body', 'Öğrenme ve hafıza'),
     'EB':    ('Ellipsoid Body', 'Uzamsal yönelim / navigasyon'),
+    'FB':    ('Fan-shaped Body', 'Navigasyon ve uyku düzenlemesi'),
+    'PB':    ('Protocerebral Bridge', 'Yön hissi / pusula'),
     'AL(R)': ('Antennal Lobe', 'Koku algısı'),
-    'ME(R)': ('Medulla (Optic Lobe)', 'Görme - ilk işleme'),
+    'LH(R)': ('Lateral Horn', 'İçgüdüsel koku tepkileri'),
+    'ME(R)': ('Medulla', 'Görme - ilk işleme'),
+    'LO(R)': ('Lobula', 'Hareket algısı (görme)'),
 }
 
-MAX_PER_REGION = 500  # performans için her bölgeden en fazla bu kadar nöron
+MAX_PER_REGION = 300
 
 all_neurons = []
 

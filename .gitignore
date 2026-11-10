@@ -4,3 +4,5 @@ __pycache__/
 *.csv
 *.html
 frames/
+*.pkl
+*.npz

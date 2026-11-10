@@ -6,3 +6,5 @@ python-dotenv
 kaleido
 pillow
 numpy
+navis
+flybrains
