@@ -1,34 +1,49 @@
 # 🧠 Drosophila Connectome 3D Atlas
 
-Bu proje, yetişkin bir meyve sineğinin (*Drosophila melanogaster*) beyin haritasını (connectome) analiz etmek ve işlevsel beyin bölgelerini 3D uzayda görselleştirmek için geliştirilmiş bir veri bilimi çalışmasıdır.
+Bu proje, yetişkin bir meyve sineğinin (*Drosophila melanogaster*) beyin haritasını (connectome) analiz eder ve işlevsel beyin bölgelerini **gerçek anatomik şekilleri ve nöron morfolojileriyle** 3D olarak görselleştirir.
 
-Janelia Research Campus tarafından sağlanan **hemibrain** veri seti kullanılarak, beynin koku alma (Antennal Lobe), uzamsal yönelim (Ellipsoid Body), hafıza (Mushroom Body) ve görme (Medulla) gibi kritik merkezleri neuPrint API üzerinden çekilmiş ve modellenmiştir.
+Veriler Janelia Research Campus'ün **FlyEM hemibrain v1.2.1** veri setinden, neuPrint API üzerinden çekilir. Koku, hafıza, navigasyon ve görme ile ilgili 8 beyin bölgesi; bölgelerin 3D yüzeyleri, her bölgenin karakteristik nöronlarının iskeletleri ve bölgeler arası sinaptik bağlantılarla birlikte modellenir.
 
-![Demo](demo.gif)
+![Dönen 3D beyin atlası](demo.gif)
 
-### 🎨 Renk Lejantı
+## 🎨 Bölgeler ve Temsilci Nöronlar
 
-| Renk | Bölge | İşlev |
-|---|---|---|
-| 🟡 Sarı | Mushroom Body (MB) | Öğrenme ve hafıza |
-| 🔵 Mavi | Ellipsoid Body (EB) | Uzamsal yönelim / navigasyon |
-| 🟢 Yeşil | Antennal Lobe (AL) | Koku algısı |
-| 🔴 Kırmızı | Medulla (Optic Lobe) | Görme — ilk işleme |
-| ⚪ Gri çizgiler | — | Nöronlar arası sinaptik bağlantılar |
+| Renk | Bölge | İşlev | Çizilen karakteristik nöronlar |
+|---|---|---|---|
+| 🟡 | **Mushroom Body (MB)** | Öğrenme ve hafıza | Kenyon hücreleri (KC), MB çıkış nöronları (MBON) |
+| 🔵 | **Ellipsoid Body (EB)** | Uzamsal yönelim / navigasyon | Halka nöronları (ER), pusula nöronları (EPG) |
+| 🟣 | **Fan-shaped Body (FB)** | Navigasyon ve uyku düzenlemesi | hΔ / vΔ kolumnar ve FB tanjansiyel nöronları |
+| 🩵 | **Protocerebral Bridge (PB)** | Yön hissi / pusula | Δ7, PEN, PFN, PEG |
+| 🟢 | **Antennal Lobe (AL)** | Koku algısı | Projeksiyon nöronları (PN) — AL → MB → LH yolağı |
+| 🟠 | **Lateral Horn (LH)** | İçgüdüsel koku tepkileri | LHPV / LHAV / LHAD nöronları |
+| 🔴 | **Medulla (ME)** | Görme — ilk işleme | Aksesuar medulla (aMe) nöronları* |
+| 🟩 | **Lobula (LO)** | Hareket algısı (görme) | Lobula kolumnar (LC, LPLC) nöronları |
+
+\* Hemibrain veri seti optik lobun yalnızca bir kısmını kapsar; medulla bu yüzden kesik görünür.
+
+## 🔗 Bölgeler Arası Bağlantı
+
+Her nöron, sinapslarının en çok bulunduğu bölgeye atanır ve bölge başına en güçlü 300 nöron arasındaki tüm sinapslar toplanır. Matriste beklenen biyolojik devreler açıkça görülür:
+
+* **Koku yolağı:** Antennal Lobe → Mushroom Body ve Lateral Horn (projeksiyon nöronları)
+* **Merkezi kompleks döngüsü:** Ellipsoid Body ↔ Protocerebral Bridge ↔ Fan-shaped Body
+* **Hafıza → içgüdü:** Mushroom Body → Lateral Horn
+
+<img src="connectivity.png" alt="Bölgeler arası bağlantı matrisi" width="620">
 
 ## 🚀 Özellikler
 
-* **Neuprint API Entegrasyonu:** Milyonlarca sinaps ve nöron arasından hedeflenen işlevsel bölgelerin dinamik olarak çekilmesi.
-* **Büyük Veri Optimizasyonu:** Pandas kullanılarak karmaşık veri setlerinin (nodes & edges) temizlenmesi ve filtrelenmesi.
-* **Gerçek Anatomik Konumlandırma:** Nöronlar, soyut bir düzen yerine gerçek 3D soma (hücre gövdesi) koordinatlarına göre yerleştirilir.
-* **İnteraktif 3D Görselleştirme:** Plotly kullanılarak, nöron tiplerinin ve işlevlerinin incelenebildiği, bölge bazlı renklendirilmiş 3D grafik (HTML) çıktısı üretimi.
-* **Otomatik Dönen GIF Önizlemesi:** Kaleido ve Pillow kullanılarak sahnenin 360° etrafından render edilmiş, README üzerinde otomatik oynayan bir önizleme üretimi.
+* **Gerçek bölge anatomisi:** 8 nöropilin neuPrint'ten alınan 3D yüzey mesh'leri, tüm beynin yarı saydam dış hattı içinde çizilir.
+* **Nöron morfolojisi:** Her bölgenin karakteristik nöron tiplerinden ~25 nöronun iskeleti çekilir. İskeletlerdeki kısa uç dallar budanır ve iskeletler mesafeye göre sadeleştirilir. Böylece toplam ~230 bin düğümle tarayıcıda akıcı biçimde dönebilir.
+* **Doğru anatomik yönelim:** Hemibrain koordinatları (x: sağ → sol, y: arka → ön, z: üst → alt) çizimden önce anatomik eksenlere çevrilir. Böylece beyin önden, yandan ve üstten doğru yönde görünür.
+* **İnteraktif HTML:** Önden / Yandan / Üstten / Arkadan / 3/4 kamera butonları, lejanttan bölge gizleme/gösterme, nöron tipi ve ID gösteren ipuçları, açılıp kapatılabilen bölgeler arası bağlantı yayları.
+* **Bağlantı analizi:** Bölgeden bölgeye sinaps sayısı ısı haritası (log ölçek).
+* **Otomatik önizleme:** Dikey eksen etrafında dönen GIF ve statik kapak görseli.
 
 ## 🛠️ Kullanılan Teknolojiler
 
 * **Dil:** Python
-* **Kütüphaneler:** Pandas, Plotly, NetworkX, Neuprint-python, Python-dotenv, Kaleido, Pillow, NumPy
-* **Çevre:** Ubuntu, VS Code, Git
+* **Kütüphaneler:** neuprint-python, navis, flybrains, Pandas, NumPy, Plotly, Kaleido, Pillow, NetworkX, python-dotenv
 
 ## 📦 Kurulum
 
@@ -54,37 +69,47 @@ NEUPRINT_APPLICATION_CREDENTIALS=token_buraya
 
 ## ▶️ Çalıştırma
 
-Tek bölge (Ellipsoid Body) için:
+```bash
+python fetch_brain_outline.py   # tüm beynin dış hattı      -> brain_outline.npz
+python fetch_meshes.py          # 8 bölgenin 3D yüzeyleri   -> roi_meshes.npz
+python fetch_atlas.py           # nöronlar, bağlantılar, iskeletler -> *.csv  (~5 dk)
+python visualize_atlas.py       # brain_atlas.html + connectivity.html
+```
+
+`brain_atlas.html` tarayıcıda açılır. Fareyle döndürebilir, tekerlekle yakınlaştırabilir, sağ üstteki butonlarla hazır açılara geçebilirsiniz. Lejanttaki **Bölgeler arası bağlantı** öğesine tıklayınca bağlantı yayları görünür.
+
+Sadece iskeletleri yeniden çekmek için (ör. `regions.py`'deki nöron tiplerini değiştirdikten sonra):
+
+```bash
+python fetch_atlas.py --skeletons-only
+```
+
+README görsellerini (`demo.gif`, `demo.png`, `connectivity.png`) yeniden üretmek için:
+
+```bash
+python make_gif.py
+```
+
+Tek bölge örneği (Ellipsoid Body nöronlarının soma konumları ve bağlantıları):
 
 ```bash
 python fetch_data.py
 python visualize.py
 ```
 
-Çoklu bölge — işlevsel beyin atlası için:
+## 🗂️ Dosya Yapısı
 
-```bash
-python fetch_atlas.py
-python visualize_atlas.py
-```
-
-Her ikisi de çalıştırıldıktan sonra tarayıcıda otomatik açılan bir `.html` dosyası üretir; fare ile döndürüp yakınlaştırabilir, nöronların üzerine gelerek tip ve işlev bilgisini görebilirsiniz.
-
-Dönen GIF önizlemesini yeniden üretmek için (`atlas_neurons.csv` ve `atlas_edges.csv` dosyaları önceden oluşturulmuş olmalı):
-
-```bash
-python make_gif.py
-```
-
-## 📊 Beyin Bölgeleri ve İşlevleri
-
-| Bölge | İşlev |
+| Dosya | Görev |
 |---|---|
-| Mushroom Body (MB) | Öğrenme ve hafıza |
-| Ellipsoid Body (EB) | Uzamsal yönelim / navigasyon |
-| Antennal Lobe (AL) | Koku algısı |
-| Medulla (Optic Lobe) | Görme — ilk işleme |
+| `regions.py` | Bölgeler, renkleri ve her bölgenin karakteristik nöron tipleri (tek kaynak) |
+| `fetch_atlas.py` | Nöronları bölgelere atar, bağlantıları ve iskeletleri çeker, iskeletleri sadeleştirir |
+| `fetch_meshes.py` / `fetch_brain_outline.py` | Bölge yüzeyleri ve beyin dış hattı |
+| `atlas_plot.py` | Koordinat dönüşümü, 3D figür, kamera ayarları, bağlantı matrisi |
+| `visualize_atlas.py` | İnteraktif HTML çıktıları |
+| `make_gif.py` | README görselleri |
 
 ## 📚 Veri Kaynağı
 
 Bu projede kullanılan connectome verisi [Janelia Research Campus – FlyEM Hemibrain](https://www.janelia.org/project-team/flyem/hemibrain) projesinden alınmıştır ve **CC-BY** lisansı altında sunulmaktadır.
+
+> Scheffer, L. K. et al. (2020). *A connectome and analysis of the adult Drosophila central brain.* eLife 9:e57443.
