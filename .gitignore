@@ -6,3 +6,4 @@ __pycache__/
 frames/
 *.pkl
 *.npz
+!docs/index.html

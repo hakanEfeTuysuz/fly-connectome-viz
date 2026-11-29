@@ -56,6 +56,27 @@ def load_roi_meshes(path='roi_meshes.npz'):
     return {roi: (to_anatomical(data[f'{roi}|vertices']), data[f'{roi}|faces']) for roi in rois}
 
 
+def decimate_mesh(vertices, faces, cell):
+    """Vertex clustering ile mesh sadeleştirme: aynı `cell` boyutlu ızgara hücresine düşen
+    köşeler ortalamalarıyla birleştirilir, bozulan/tekrarlanan üçgenler atılır.
+    Yarı saydam bölge yüzeyleri için yeterli kalitede, ek bağımlılık gerektirmez."""
+    keys = np.floor(vertices / cell).astype(np.int64)
+    _, inverse = np.unique(keys, axis=0, return_inverse=True)
+    inverse = inverse.ravel()
+    n = inverse.max() + 1
+    counts = np.bincount(inverse, minlength=n)[:, None]
+    new_v = np.zeros((n, 3))
+    np.add.at(new_v, inverse, vertices)
+    new_v = (new_v / counts).astype(np.float32)
+
+    new_f = inverse[faces]
+    ok = (new_f[:, 0] != new_f[:, 1]) & (new_f[:, 1] != new_f[:, 2]) & (new_f[:, 0] != new_f[:, 2])
+    new_f = new_f[ok]
+    # Aynı üç köşeyi paylaşan tekrarlı üçgenleri at (orijinal yönelimi koruyarak)
+    _, first = np.unique(np.sort(new_f, axis=1), axis=0, return_index=True)
+    return new_v, new_f[np.sort(first)].astype(np.int32)
+
+
 def region_matrix(neurons, edges):
     """Bölgeden bölgeye toplam sinaps sayısı (satır: gönderen, sütun: alan)."""
     region = neurons.set_index('bodyId')['region']
@@ -131,15 +152,20 @@ CAMERA_PRESETS = {
 
 def build_atlas_figure(neurons, edges, skeletons=None, roi_meshes=None,
                        outline_path='brain_outline.npz', hover=True,
-                       show_connections='legendonly', show_menu=True):
+                       show_connections='legendonly', show_menu=True, mesh_cell=None):
+    """mesh_cell: verilirse yüzeyler bu ızgara boyutuyla (voksel) sadeleştirilir — web için."""
     fig = go.Figure()
     roi_meshes = roi_meshes or {}
+    if mesh_cell:
+        roi_meshes = {roi: decimate_mesh(v, f, mesh_cell) for roi, (v, f) in roi_meshes.items()}
     names = [name for name, _ in REGIONS.values()]
 
     # 1) Tüm beynin yarı saydam dış zarfı
     if outline_path and os.path.exists(outline_path):
         outline = np.load(outline_path)
         v, f = to_anatomical(outline['vertices']), outline['faces']
+        if mesh_cell:
+            v, f = decimate_mesh(v, f, mesh_cell * 1.5)
         fig.add_trace(go.Mesh3d(
             x=v[:, 0], y=v[:, 1], z=v[:, 2], i=f[:, 0], j=f[:, 1], k=f[:, 2],
             color='#7f9cc4', opacity=0.07, name='Beyin dış hattı',

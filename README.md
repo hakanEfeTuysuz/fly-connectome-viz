@@ -4,6 +4,8 @@ Bu proje, yetişkin bir meyve sineğinin (*Drosophila melanogaster*) beyin harit
 
 Veriler Janelia Research Campus'ün **FlyEM hemibrain v1.2.1** veri setinden, neuPrint API üzerinden çekilir. Koku, hafıza, navigasyon ve görme ile ilgili 8 beyin bölgesi; bölgelerin 3D yüzeyleri, her bölgenin karakteristik nöronlarının iskeletleri ve bölgeler arası sinaptik bağlantılarla birlikte modellenir.
 
+### 🌐 [Canlı interaktif demo → hakanefetuysuz.github.io/fly-connectome-viz](https://hakanefetuysuz.github.io/fly-connectome-viz/)
+
 ![Dönen 3D beyin atlası](demo.gif)
 
 ## 🎨 Bölgeler ve Temsilci Nöronlar
@@ -36,6 +38,7 @@ Her nöron, sinapslarının en çok bulunduğu bölgeye atanır ve bölge başı
 * **Gerçek bölge anatomisi:** 8 nöropilin neuPrint'ten alınan 3D yüzey mesh'leri, tüm beynin yarı saydam dış hattı içinde çizilir.
 * **Nöron morfolojisi:** Her bölgenin karakteristik nöron tiplerinden ~25 nöronun iskeleti çekilir. İskeletlerdeki kısa uç dallar budanır ve iskeletler mesafeye göre sadeleştirilir. Böylece toplam ~230 bin düğümle tarayıcıda akıcı biçimde dönebilir.
 * **Doğru anatomik yönelim:** Hemibrain koordinatları (x: sağ → sol, y: arka → ön, z: üst → alt) çizimden önce anatomik eksenlere çevrilir. Böylece beyin önden, yandan ve üstten doğru yönde görünür.
+* **Canlı web sayfası:** GitHub Pages üzerinden kurulum gerektirmeden tarayıcıda (mobil dahil) açılır.
 * **İnteraktif HTML:** Önden / Yandan / Üstten / Arkadan / 3/4 kamera butonları, lejanttan bölge gizleme/gösterme, nöron tipi ve ID gösteren ipuçları, açılıp kapatılabilen bölgeler arası bağlantı yayları.
 * **Bağlantı analizi:** Bölgeden bölgeye sinaps sayısı ısı haritası (log ölçek).
 * **Otomatik önizleme:** Dikey eksen etrafında dönen GIF ve statik kapak görseli.
@@ -90,6 +93,12 @@ README görsellerini (`demo.gif`, `demo.png`, `connectivity.png`) yeniden üretm
 python make_gif.py
 ```
 
+GitHub Pages yayın sayfasını (`docs/index.html`) yeniden üretmek için (bölge yüzeyleri web için sadeleştirilir):
+
+```bash
+python make_site.py
+```
+
 Tek bölge örneği (Ellipsoid Body nöronlarının soma konumları ve bağlantıları):
 
 ```bash
@@ -107,6 +116,7 @@ python visualize.py
 | `atlas_plot.py` | Koordinat dönüşümü, 3D figür, kamera ayarları, bağlantı matrisi |
 | `visualize_atlas.py` | İnteraktif HTML çıktıları |
 | `make_gif.py` | README görselleri |
+| `make_site.py` | GitHub Pages yayın sayfası (`docs/index.html`) |
 
 ## 📚 Veri Kaynağı
 
