@@ -1,63 +1,53 @@
-import pandas as pd
+"""Tek bölge örneği: Ellipsoid Body nöronlarının soma konumları ve aralarındaki bağlantılar."""
 import networkx as nx
+import numpy as np
+import pandas as pd
 import plotly.graph_objects as go
+
+from atlas_plot import BG, TEXT, camera, to_anatomical
 
 edges = pd.read_csv('edges.csv')
 edges = edges.groupby(['bodyId_pre', 'bodyId_post'], as_index=False)['weight'].sum()
 neurons = pd.read_csv('neurons.csv')
 
-# Sadece gerçek konumu bilinen nöronları kullan
-neurons = neurons.dropna(subset=['x', 'y', 'z'])
+# Sadece gerçek konumu bilinen nöronları kullan; eksenleri anatomik yöne çevir
+neurons = neurons.dropna(subset=['x', 'y', 'z']).reset_index(drop=True)
+neurons[['x', 'y', 'z']] = to_anatomical(neurons[['x', 'y', 'z']].to_numpy())
 valid_ids = set(neurons['bodyId'])
 edges = edges[edges['bodyId_pre'].isin(valid_ids) & edges['bodyId_post'].isin(valid_ids)]
 
 G = nx.DiGraph()
-for _, row in neurons.iterrows():
-    G.add_node(row['bodyId'], type=row['type'] if pd.notna(row.get('type')) else 'unknown', pos=(row['x'], row['y'], row['z']))
+G.add_nodes_from(neurons['bodyId'])
+G.add_weighted_edges_from(edges[['bodyId_pre', 'bodyId_post', 'weight']].itertuples(index=False))
 
-for _, row in edges.iterrows():
-    G.add_edge(row['bodyId_pre'], row['bodyId_post'], weight=row['weight'])
-
-pos = nx.get_node_attributes(G, 'pos')
-
-edge_x, edge_y, edge_z = [], [], []
-for u, v in G.edges():
-    x0, y0, z0 = pos[u]
-    x1, y1, z1 = pos[v]
-    edge_x += [x0, x1, None]
-    edge_y += [y0, y1, None]
-    edge_z += [z0, z1, None]
+pos = neurons.set_index('bodyId')[['x', 'y', 'z']]
+seg = np.full((len(edges) * 3, 3), np.nan)
+seg[0::3] = pos.loc[edges['bodyId_pre']].to_numpy()
+seg[1::3] = pos.loc[edges['bodyId_post']].to_numpy()
 
 edge_trace = go.Scatter3d(
-    x=edge_x, y=edge_y, z=edge_z,
-    mode='lines',
-    line=dict(width=1, color='gray'),
-    hoverinfo='none'
+    x=seg[:, 0], y=seg[:, 1], z=seg[:, 2], mode='lines',
+    line=dict(width=1, color='rgba(160,170,190,0.15)'), hoverinfo='none'
 )
 
-node_x = [pos[n][0] for n in G.nodes()]
-node_y = [pos[n][1] for n in G.nodes()]
-node_z = [pos[n][2] for n in G.nodes()]
-node_text = [f"ID: {n}<br>Type: {G.nodes[n]['type']}" for n in G.nodes()]
-
+degree = [G.degree(n) for n in neurons['bodyId']]
+types = neurons['type'].fillna('bilinmiyor')
 node_trace = go.Scatter3d(
-    x=node_x, y=node_y, z=node_z,
-    mode='markers',
-    marker=dict(size=4, color=[G.degree(n) for n in G.nodes()], colorscale='Viridis', showscale=True),
-    text=node_text,
+    x=neurons['x'], y=neurons['y'], z=neurons['z'], mode='markers',
+    marker=dict(size=4, color=degree, colorscale='Viridis', showscale=True,
+                colorbar=dict(title='Bağlantı<br>sayısı')),
+    text=[f"<b>{t}</b><br>ID: {b}<br>Bağlantı: {d}"
+          for t, b, d in zip(types, neurons['bodyId'], degree)],
     hoverinfo='text'
 )
 
 fig = go.Figure(data=[edge_trace, node_trace])
+axis = dict(visible=False)
 fig.update_layout(
-    title="Drosophila Beyni — EB Bölgesi (Gerçek Anatomik Konumlar)",
-    showlegend=False,
-    scene=dict(
-        xaxis=dict(visible=False),
-        yaxis=dict(visible=False),
-        zaxis=dict(visible=False),
-        aspectmode='data'
-    )
+    title="Drosophila Beyni — Ellipsoid Body nöronları (gerçek soma konumları)",
+    showlegend=False, paper_bgcolor=BG, font=dict(color=TEXT),
+    scene=dict(xaxis=axis, yaxis=axis, zaxis=axis, bgcolor=BG,
+               aspectmode='data', camera=camera(-30, 20, 1.8)),
 )
-fig.write_html('connectome_3d_anatomic.html')
+fig.write_html('connectome_3d_anatomic.html', include_plotlyjs='cdn')
 fig.show()
