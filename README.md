@@ -6,6 +6,8 @@ Veriler Janelia Research Campus'ün **FlyEM hemibrain v1.2.1** veri setinden, ne
 
 ### 🌐 [Canlı interaktif demo → hakanefetuysuz.github.io/fly-connectome-viz](https://hakanefetuysuz.github.io/fly-connectome-viz/)
 
+### 🎮 Yeni: [Sinek Beyni Oyunu](https://hakanefetuysuz.github.io/fly-brain-game/): bu connectome ile çalışan bir beyin modeli 3D bahçede meyve topluyor, zehirli meyveden kaçınmayı öğreniyor ve terliklerden kaçıyor.
+
 ![Dönen 3D beyin atlası](demo.gif)
 
 ## 🎨 Bölgeler ve Temsilci Nöronlar
@@ -117,6 +119,10 @@ python visualize.py
 | `visualize_atlas.py` | İnteraktif HTML çıktıları |
 | `make_gif.py` | README görselleri |
 | `make_site.py` | GitHub Pages yayın sayfası (`docs/index.html`) |
+
+## 🎮 İlgili Proje
+
+[**fly-brain-game**](https://github.com/hakanEfeTuysuz/fly-brain-game): Aynı hemibrain verisinden koku, öğrenme ve kaçış devrelerini (Antennal Lobe → Lateral Horn / Mushroom Body, LC4/LPLC2 → Giant Fiber) gerçek sinaps ağırlıklarıyla kuran bir beyin modeli. Model, tarayıcıda oynanan bir 3D oyunda sineği yönetir ([oyna](https://hakanefetuysuz.github.io/fly-brain-game/)).
 
 ## 📚 Veri Kaynağı
 
