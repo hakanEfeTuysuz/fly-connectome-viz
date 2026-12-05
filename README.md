@@ -124,6 +124,12 @@ python visualize.py
 
 [**fly-brain-game**](https://github.com/hakanEfeTuysuz/fly-brain-game): Aynı hemibrain verisinden koku, öğrenme ve kaçış devrelerini (Antennal Lobe → Lateral Horn / Mushroom Body, LC4/LPLC2 → Giant Fiber) gerçek sinaps ağırlıklarıyla kuran bir beyin modeli. Model, tarayıcıda oynanan bir 3D oyunda sineği yönetir ([oyna](https://hakanefetuysuz.github.io/fly-brain-game/)).
 
+## ⚖️ Lisans ve atıf
+
+* **Kod:** [MIT](LICENSE).
+* **Veri:** Hemibrain connectome verisi Janelia'ya aittir ve kendi lisansıyla (CC-BY) kullanılır.
+* **Atıf:** Projeyi kullanırsan GitHub'daki **"Cite this repository"** düğmesi ([CITATION.cff](CITATION.cff)) hazır atıf metni verir.
+
 ## 📚 Veri Kaynağı
 
 Bu projede kullanılan connectome verisi [Janelia Research Campus – FlyEM Hemibrain](https://www.janelia.org/project-team/flyem/hemibrain) projesinden alınmıştır ve **CC-BY** lisansı altında sunulmaktadır.

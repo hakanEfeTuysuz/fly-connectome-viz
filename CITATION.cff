@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Bu yazılımı kullanırsanız lütfen aşağıdaki gibi atıf yapın; hemibrain veri setine de ayrıca atıf yapın (README)."
+title: "Drosophila Connectome 3D Atlas"
+type: software
+authors:
+  - family-names: "Tüysüz"
+    given-names: "Hakan Efe"
+repository-code: "https://github.com/hakanEfeTuysuz/fly-connectome-viz"
+url: "https://hakanefetuysuz.github.io/fly-connectome-viz/"
+license: MIT
+keywords:
+  - connectome
+  - drosophila
+  - hemibrain
+  - 3d visualization
+references:
+  - type: article
+    title: "A connectome and analysis of the adult Drosophila central brain"
+    authors:
+      - family-names: "Scheffer"
+        given-names: "Louis K."
+    journal: "eLife"
+    volume: 9
+    year: 2020
+    doi: "10.7554/eLife.57443"
