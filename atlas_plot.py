@@ -77,6 +77,14 @@ def decimate_mesh(vertices, faces, cell):
     return new_v, new_f[np.sort(first)].astype(np.int32)
 
 
+def face_indices(faces):
+    """Mesh3d i/j/k dizileri. 65 536'dan az köşeli yüzeylerde uint16 kullanılır: Plotly bunları
+    yarı boyutta (base64 'u2') saklar; sayfa küçülür, görüntü birebir aynıdır."""
+    faces = np.asarray(faces)
+    dtype = np.uint16 if len(faces) and faces.max() < 2 ** 16 else np.int32
+    return {key: np.ascontiguousarray(faces[:, col], dtype=dtype) for col, key in enumerate('ijk')}
+
+
 def region_matrix(neurons, edges):
     """Bölgeden bölgeye toplam sinaps sayısı (satır: gönderen, sütun: alan)."""
     region = neurons.set_index('bodyId')['region']
@@ -167,7 +175,7 @@ def build_atlas_figure(neurons, edges, skeletons=None, roi_meshes=None,
         if mesh_cell:
             v, f = decimate_mesh(v, f, mesh_cell * 1.5)
         fig.add_trace(go.Mesh3d(
-            x=v[:, 0], y=v[:, 1], z=v[:, 2], i=f[:, 0], j=f[:, 1], k=f[:, 2],
+            x=v[:, 0], y=v[:, 1], z=v[:, 2], **face_indices(f),
             color='#7f9cc4', opacity=0.07, name='Beyin dış hattı',
             hoverinfo='skip', showlegend=True,
             lighting=dict(ambient=0.6, diffuse=0.4, specular=0.05, fresnel=0.8),
@@ -181,7 +189,7 @@ def build_atlas_figure(neurons, edges, skeletons=None, roi_meshes=None,
         v, f = roi_meshes[roi]
         function = REGIONS[roi][1]
         fig.add_trace(go.Mesh3d(
-            x=v[:, 0], y=v[:, 1], z=v[:, 2], i=f[:, 0], j=f[:, 1], k=f[:, 2],
+            x=v[:, 0], y=v[:, 1], z=v[:, 2], **face_indices(f),
             color=REGION_COLORS[name], opacity=0.2,
             name=f'{name} — {function}', legendgroup=name, showlegend=False,
             hovertemplate=f'<b>{name}</b><br>{function}<extra></extra>' if hover else None,

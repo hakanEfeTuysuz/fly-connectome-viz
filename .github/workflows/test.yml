@@ -1,0 +1,23 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+      - name: Bağımlılıklar (sabit sürümler)
+        run: pip install -r requirements.txt
+      - name: Söz dizimi kontrolü
+        run: python -m compileall -q .
+      - name: Atlas testleri
+        run: python -m unittest discover -s tests -v

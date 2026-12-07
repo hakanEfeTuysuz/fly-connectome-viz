@@ -1,5 +1,7 @@
 # 🧠 Drosophila Connectome 3D Atlas
 
+[![Testler](https://github.com/hakanEfeTuysuz/fly-connectome-viz/actions/workflows/test.yml/badge.svg)](https://github.com/hakanEfeTuysuz/fly-connectome-viz/actions/workflows/test.yml)
+
 Bu proje, yetişkin bir meyve sineğinin (*Drosophila melanogaster*) beyin haritasını (connectome) analiz eder ve işlevsel beyin bölgelerini **gerçek anatomik şekilleri ve nöron morfolojileriyle** 3D olarak görselleştirir.
 
 Veriler Janelia Research Campus'ün **FlyEM hemibrain v1.2.1** veri setinden, neuPrint API üzerinden çekilir. Koku, hafıza, navigasyon ve görme ile ilgili 8 beyin bölgesi; bölgelerin 3D yüzeyleri, her bölgenin karakteristik nöronlarının iskeletleri ve bölgeler arası sinaptik bağlantılarla birlikte modellenir.
@@ -48,7 +50,7 @@ Her nöron, sinapslarının en çok bulunduğu bölgeye atanır ve bölge başı
 ## 🛠️ Kullanılan Teknolojiler
 
 * **Dil:** Python
-* **Kütüphaneler:** neuprint-python, navis, flybrains, Pandas, NumPy, Plotly, Kaleido, Pillow, NetworkX, python-dotenv
+* **Kütüphaneler:** neuprint-python, navis, flybrains, Pandas, NumPy, Plotly, Kaleido, Pillow, python-dotenv
 
 ## 📦 Kurulum
 
@@ -101,12 +103,20 @@ GitHub Pages yayın sayfasını (`docs/index.html`) yeniden üretmek için (böl
 python make_site.py
 ```
 
-Tek bölge örneği (Ellipsoid Body nöronlarının soma konumları ve bağlantıları):
+Python paket sürümleri `requirements.txt` içinde sabitlenmiştir; bu sürümlerle `make_site.py` yayındaki `docs/index.html`'i birebir yeniden üretir. Yayın sayfasında yüzey üçgenlerinin köşe indeksleri 16 bit saklanır; sayfa ~10,2 MB yerine ~8,9 MB'tır, görüntü aynıdır.
+
+## ✅ Testler
 
 ```bash
-python fetch_data.py
-python visualize.py
+python -m unittest discover -s tests -v
 ```
+
+Testler neuPrint'e bağlanmaz ve jeton gerektirmez; küçük yapay verilerle çalışır. Her push'ta GitHub Actions ile otomatik çalışırlar (yukarıdaki rozet). Neleri doğrular:
+* **Anatomik yönelim:** Eksen dönüşümü beyni aynalamaz (sağ-sol korunur). Önden / yandan / üstten kamera açıları doğru tarafa bakar.
+* **İskelet sadeleştirme:** Kısa uç dallar budanır, uzun dallar kalır. Kök, uç ve dallanma düğümleri korunur; her düğüm çizgide bir kez yer alır.
+* **Yüzey sadeleştirme:** Geçerli, bozuk ve tekrarlı üçgen içermeyen bir yüzey çıkar.
+* **Bağlantı matrisi ve figür:** Sinapslar bölgeler arasında doğru toplanır; zayıf (< 100 sinaps) bağlantılar çizilmez.
+* **Yayın sayfası:** `docs/index.html` sabitlenen Plotly sürümüyle üretilmiştir, 8 bölgenin hepsini içerir ve boyutu makuldür.
 
 ## 🗂️ Dosya Yapısı
 
@@ -119,10 +129,11 @@ python visualize.py
 | `visualize_atlas.py` | İnteraktif HTML çıktıları |
 | `make_gif.py` | README görselleri |
 | `make_site.py` | GitHub Pages yayın sayfası (`docs/index.html`) |
+| `tests/test_atlas.py` | Çevrimdışı testler (yapay veriyle) |
 
 ## 🎮 İlgili Proje
 
-[**fly-brain-game**](https://github.com/hakanEfeTuysuz/fly-brain-game): Aynı hemibrain verisinden koku, öğrenme ve kaçış devrelerini (Antennal Lobe → Lateral Horn / Mushroom Body, LC4/LPLC2 → Giant Fiber) gerçek sinaps ağırlıklarıyla kuran bir beyin modeli. Model, tarayıcıda oynanan bir 3D oyunda sineği yönetir ([oyna](https://hakanefetuysuz.github.io/fly-brain-game/)).
+[**fly-brain-game**](https://github.com/hakanEfeTuysuz/fly-brain-game): FlyWire tam beyin connectome'undan koku, öğrenme ve kaçış devrelerini (Antennal Lobe → Lateral Horn / Mushroom Body, LC4/LPLC2 → Giant Fiber) gerçek sinaps ağırlıklarıyla kuran bir beyin modeli. Model, tarayıcıda oynanan bir 3D oyunda sineği yönetir ([oyna](https://hakanefetuysuz.github.io/fly-brain-game/)).
 
 ## ⚖️ Lisans ve atıf
 

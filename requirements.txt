@@ -1,10 +1,10 @@
-neuprint-python
-pandas
-networkx
-plotly
-python-dotenv
-kaleido
-pillow
-numpy
-navis
-flybrains
+# Sürümler, docs/index.html'in birebir yeniden üretildiği ortamdan alınmıştır (Python 3.10, 2026-12-07).
+numpy==2.2.6
+pandas==2.3.3
+plotly==7.0.0
+neuprint-python==0.6.3      # fetch_atlas.py: nöronlar, bağlantılar, iskeletler
+navis==1.12.0               # fetch_meshes.py: bölge yüzeyleri
+flybrains==0.6.3            # fetch_brain_outline.py: beynin dış hattı
+python-dotenv==1.2.3        # .env içindeki neuPrint jetonu
+kaleido==1.4.0              # make_gif.py: PNG/GIF görüntüleri
+pillow==12.3.0              # make_gif.py: GIF
