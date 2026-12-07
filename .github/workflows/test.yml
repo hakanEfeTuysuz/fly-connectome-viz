@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# En az yetki: iş akışı yalnızca kodu okur, repoya yazamaz.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
