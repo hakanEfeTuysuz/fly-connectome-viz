@@ -3,9 +3,11 @@
 Bölge yüzeyleri web için sadeleştirilir; böylece sayfa tarayıcıda hızlı açılır.
 Kullanım: python make_site.py
 """
+import base64
+import hashlib
 import os
 
-from plotly.offline import get_plotlyjs_version
+from plotly.offline import get_plotlyjs, get_plotlyjs_version
 
 from atlas_plot import (BG, MUTED, TEXT, build_atlas_figure, build_connectivity_figure,
                         load_atlas, load_roi_meshes, load_skeletons)
@@ -13,6 +15,12 @@ from regions import REGIONS, REGION_COLORS
 
 MESH_CELL = 250  # yüzey sadeleştirme ızgarası (voksel; 1 voksel = 8 nm)
 REPO = 'https://github.com/hakanEfeTuysuz/fly-connectome-viz'
+
+# Alt kaynak bütünlüğü (SRI): Plotly CDN'den yüklenir; tarayıcı dosyanın SHA-384 özetini kontrol eder,
+# CDN'deki dosya değişirse çalıştırmaz. Özet, kurulu plotly paketindeki aynı dosyadan hesaplanır
+# (cdn.plot.ly/plotly-<sürüm>.min.js ile bayt bayt aynı), bu yüzden sürüm değişince kendiliğinden güncellenir.
+PLOTLY_URL = f'https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js'
+PLOTLY_SRI = 'sha384-' + base64.b64encode(hashlib.sha384(get_plotlyjs().encode()).digest()).decode()
 
 neurons, edges = load_atlas()
 skeletons = load_skeletons()
@@ -43,7 +51,7 @@ html = f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drosophila 3D Beyin Atlası</title>
 <meta name="description" content="Meyve sineği beyninin 8 işlevsel bölgesi, gerçek nöron morfolojileri ve bölgeler arası bağlantılarla interaktif 3D atlası (FlyEM hemibrain).">
-<script src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js" charset="utf-8"></script>
+<script src="{PLOTLY_URL}" integrity="{PLOTLY_SRI}" crossorigin="anonymous" charset="utf-8"></script>
 <style>
   :root {{ --bg: {BG}; --text: {TEXT}; --muted: {MUTED}; --line: #30363d; --panel: #0d1117; }}
   * {{ box-sizing: border-box; }}

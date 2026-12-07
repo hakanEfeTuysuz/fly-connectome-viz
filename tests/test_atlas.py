@@ -164,6 +164,17 @@ class YayinSayfasi(unittest.TestCase):
         self.assertEqual(m.group(1), get_plotlyjs_version(),
                          'sayfa farklı bir Plotly sürümüyle üretilmiş: python make_site.py')
 
+    def test_plotly_cdn_butunluk_ozeti(self):
+        """CDN'den gelen Plotly, kurulu paketteki dosyanın SHA-384 özetiyle (SRI) doğrulanıyor mu?"""
+        import base64
+        import hashlib
+        from plotly.offline import get_plotlyjs
+        sri = 'sha384-' + base64.b64encode(hashlib.sha384(get_plotlyjs().encode()).digest()).decode()
+        m = re.search(r'<script src="https://cdn\.plot\.ly/[^"]+" integrity="([^"]+)" crossorigin="anonymous"',
+                      self.html)
+        self.assertIsNotNone(m, 'Plotly betiğinde integrity/crossorigin yok: python make_site.py')
+        self.assertEqual(m.group(1), sri)
+
     def test_sayfa_tum_bolgeleri_ve_iki_grafigi_icerir(self):
         for div in ('id="atlas"', 'id="conn"'):
             self.assertIn(div, self.html)
